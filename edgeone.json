@@ -10,7 +10,7 @@
       "name": "cron-test",
       "cron": "0 10 * * *",
       "path": "/cron-test",
-      "method": "POST",
+      "method": "GET",
       "timezone": "Asia/Shanghai"
     }
   ]
