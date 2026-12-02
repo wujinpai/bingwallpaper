@@ -4,5 +4,49 @@
   "nodeVersion": "22.17.1",
   "cloudFunctions": {
     "maxDuration": 60
-  }
+  },
+  "schedules": [
+    {
+      "name": "update-0038-0055",
+      "cron": "38,55 0 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "name": "update-0117-0135",
+      "cron": "17,35 1 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "name": "update-0239",
+      "cron": "39 2 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "name": "update-0315-0338",
+      "cron": "15,38 3 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "name": "update-0428",
+      "cron": "28 4 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "name": "update-1839",
+      "cron": "39 18 * * *",
+      "path": "/cron-update",
+      "method": "GET",
+      "timezone": "Asia/Shanghai"
+    }
+  ]
 }
