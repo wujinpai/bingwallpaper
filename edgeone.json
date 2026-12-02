@@ -4,5 +4,14 @@
   "nodeVersion": "22.17.1",
   "cloudFunctions": {
     "maxDuration": 60
-  }
+  },
+  "schedules": [
+    {
+      "name": "cron-test",
+      "cron": "0 10 * * *",
+      "path": "/cron-test",
+      "method": "POST",
+      "timezone": "Asia/Shanghai"
+    }
+  ]
 }
