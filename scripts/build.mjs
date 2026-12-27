@@ -157,7 +157,9 @@ function thisWeek(w) {
 
 // ---------- 模板 ----------
 const TO_TOP = `<button id="toTop" class="to-top" aria-label="回到顶部" title="回到顶部">↑</button>`;
-function shell({ title, desc, ambient, body }) {
+function shell({ title, desc, ambient, body, path = '/', ogImage = '' }) {
+  const canonical = SITE_URL + path;
+  const ogImg = ogImage ? (ogImage.startsWith('http') ? ogImage : SITE_URL + ogImage) : '';
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -168,6 +170,14 @@ function shell({ title, desc, ambient, body }) {
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE_NAME}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canonical)}">
+${ogImg ? `<meta property="og:image" content="${esc(ogImg)}">
+<meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -185,6 +195,7 @@ ${body}
 <footer class="footer">
 <div>© ${new Date().getFullYear()} ${SITE_NAME} · 图片均来自 Bing</div>
 <div>数据每日从 Bing 官方接口拉取更新</div>
+<div class="footer-links">友情链接：<a href="https://shijian.jisu.cn">诗笺</a> · <a href="https://jisu.cn">己素</a></div>
 </footer>
 ${TO_TOP}
 <script src="/app.js" defer></script>
@@ -244,7 +255,7 @@ ${heroCard(hero)}
 <div class="grid">${gridItems.map(card).join('')}</div></section>
 ${pager(kind, page, totalPages)}
 </main>`;
-  return shell({ title: `${title} - ${SITE_NAME}`, desc: `${title}，每日必应壁纸归档`, ambient: hero.url, body });
+  return shell({ title: `${title} - ${SITE_NAME}`, desc: `${title}：${hero.title}（${fmtDate(hero.date)}）等必应壁纸归档，可按桌面、手机、4K 等尺寸下载。`, ambient: hero.url, body, path: page === 1 ? `/${kind}.html` : `/${kind}-${page}.html`, ogImage: siteImg(hero.url) });
 }
 function detailPage(w, idx) {
   const prev = all[idx + 1] || null; // 昨日壁纸（更早一天）
@@ -273,9 +284,9 @@ ${section('今日精选', '/curated.html', curated)}
 ${section('往年今日', '/wall.html', pastYears)}
 </main>`;
   return shell({
-    title: `${SITE_NAME} - ${w.title}`,
-    desc: `${w.title}，${w.copyright}，${fmtDate(w.date)}的必应壁纸。`,
-    ambient: siteImg(w.url), body,
+    title: `${w.title} - ${fmtDate(w.date)}必应壁纸 | ${SITE_NAME}`,
+    desc: `${fmtDate(w.date)}必应壁纸：${w.title}，${w.copyright}。提供桌面、手机、4K 等尺寸下载。`,
+    ambient: siteImg(w.url), body, path: `/bing/${w.id}.html`, ogImage: siteImg(w.url),
   });
 }
 function viewPage(w, idx) {
@@ -291,6 +302,7 @@ function viewPage(w, idx) {
 <meta name="color-scheme" content="dark">
 <title>${SITE_NAME} - ${esc(w.title)}</title>
 <meta name="description" content="${esc(w.title)}，${esc(w.copyright)}">
+<link rel="canonical" href="${SITE_URL}/bing/${w.id}.html">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -355,7 +367,7 @@ GET <a href="${SITE_URL}/api?size=phone&amp;format=image" target="_blank" rel="n
 <li>2016–2018 年的老图只有桌面一档，请求别的尺寸会回落到桌面并在返回的 <code>size</code> 里注明实际尺寸；但接口只返回当日最新图，所以一般都有全部尺寸。</li>
 </ul>
 </main>`;
-  return shell({ title: `API 接口文档 - ${SITE_NAME}`, desc: '每日必应壁纸公开 API：获取当日最新壁纸，支持按尺寸选择。', ambient: TODAY.url, body });
+  return shell({ title: `API 接口文档 - ${SITE_NAME}`, desc: '每日必应壁纸公开 API：获取当日最新壁纸，支持按尺寸选择。', ambient: TODAY.url, body, path: '/api.html', ogImage: siteImg(TODAY.url) });
 }
 
 // ---------- 生成 ----------
@@ -379,8 +391,8 @@ ${section('往年今日', '/wall.html', pastYearsHome)}
 </main>`;
 write('index.html', shell({
   title: `${SITE_NAME} - 每日一图，带你领略世界之美`,
-  desc: '每日必应壁纸归档，最新壁纸、今日精选、必应热榜、往年今日，图片均来自 Bing。',
-  ambient: TODAY.url, body: homeBody,
+  desc: `每日必应壁纸归档，今日壁纸：${TODAY.title}（${fmtDate(TODAY.date)}）。最新壁纸、今日精选、必应热榜、往年今日，图片均来自 Bing，可按桌面、手机、4K 等尺寸下载。`,
+  ambient: TODAY.url, body: homeBody, path: '/', ogImage: siteImg(TODAY.url),
 }));
 
 // API 接口文档页
@@ -414,18 +426,28 @@ for (const f of ['logo.svg', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png
 }
 
 // sitemap：首页 + 各列表页（含分页）+ 全部详情页
-const listUrls = ['/wall.html', '/curated.html', '/hot.html'];
+const listUrls = ['/wall.html', '/curated.html', '/hot.html', '/api.html'];
 for (let p = 2; p <= wallPages; p++) listUrls.push(`/wall-${p}.html`);
 for (let p = 2; p <= curatedPages; p++) listUrls.push(`/curated-${p}.html`);
 for (let p = 2; p <= hotPages; p++) listUrls.push(`/hot-${p}.html`);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>${SITE_URL}/</loc></url>
-${listUrls.map(u => `<url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}
+<url><loc>${SITE_URL}/</loc><lastmod>${TODAY.date}</lastmod></url>
+${listUrls.map(u => `<url><loc>${SITE_URL}${u}</loc><lastmod>${TODAY.date}</lastmod></url>`).join('\n')}
 ${all.map(w => `<url><loc>${SITE_URL}/bing/${w.id}.html</loc><lastmod>${w.date}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 write('sitemap.xml', sitemap);
+
+// robots.txt：全站可抓取（含 /th/、/mirror/ 图片代理）；/api 接口与 /data/ 数据文件不收录
+write('robots.txt', `User-agent: *
+Allow: /
+Disallow: /api$
+Disallow: /api?
+Disallow: /data/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`);
 
 // 公开 API 数据：/api（边缘函数）读取此文件后按 size 参数返回
 // 每次构建都重新生成，所以永远是最新一张图；老图只有 desktop 一档。
